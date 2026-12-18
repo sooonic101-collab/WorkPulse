@@ -414,6 +414,23 @@ dialog::backdrop {
 .warn {
   color: #aa3c23;
 }
+[hidden] { display: none !important; }
+#ratios { padding-bottom: 48px; }
+#percentage {
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 750;
+  color: #5933ce;
+  margin: 22px 0;
+  overflow-wrap: anywhere;
+}
+#ratioStats, #equations { overflow-wrap: anywhere; }
+#equations p, #unitRate, .sampleResult { margin-top: 12px; }
+.sampleResult { color: var(--accent); font-weight: 600; }
+#measurements { min-width: 0; }
+@media (max-width: 1050px) {
+  header nav { gap: 10px; margin: 0; }
+  nav button i { display: none; }
+}
 @media (max-width: 950px) {
   .columns {
     grid-template-columns: 1.3fr 1fr;
@@ -510,4 +527,10 @@ dialog::backdrop {
   footer {
     flex-direction: column;
   }
+  #ratios .stack { display: grid; }
+  #ratios .score { grid-row: auto; }
+  #ratios .columns, #ratios .stack { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  header nav button { font-size: clamp(11px, 3.4vw, 14px); padding-inline: 1px; }
+  #ratios .triple input { padding-right: 30px; }
+  #ratios .control em { right: 6px; font-size: 12px; }
 }

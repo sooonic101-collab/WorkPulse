@@ -15,14 +15,15 @@
       <nav>
         <button class="active" data-action="home">
           <i data-i="calc"></i>Kalkulator</button
-        ><button data-action="calendar">
+        ><button data-action="ratios"><i data-i="swap"></i>Proporcje</button>
+        <button data-action="calendar">
           <i data-i="calendar"></i>Grafik pracy</button
         ><button data-action="rates"><i data-i="box"></i>Normy</button>
       </nav>
       <button data-action="help"><i data-i="help"></i>Jak to działa?</button>
     </div>
   </header>
-  <main class="wrap">
+  <main class="wrap" id="monthly">
     <div class="intro">
       <div>
         <h1>Kalkulator wydajności</h1>
@@ -86,6 +87,35 @@
       ><button data-action="reset">Przywróć ustawienia początkowe</button>
     </footer>
   </main>
+  <main class="wrap" id="ratios" hidden>
+    <div class="intro"><div>
+      <h1>Proporcje</h1>
+      <p>Podaj normę dla 100% i sprawdź wydajność w dowolnym czasie.</p>
+    </div><button class="link" id="clearRatios">Wyczyść pomiary</button></div>
+    <div class="columns">
+      <div class="stack">
+        <section>
+          <div class="heading"><h2><i data-i="target"></i>Norma na 100%</h2></div>
+          <div class="fields triple" id="reference"></div>
+          <p id="unitRate"></p>
+        </section>
+        <div class="stack" id="measurements"></div>
+        <button class="link" id="addMeasurement">＋ Dodaj kolejny pomiar</button>
+      </div>
+      <aside class="stack" aria-live="polite">
+        <section class="score">
+          <h2 id="ratioTitle">Wydajność</h2>
+          <div id="percentage"></div>
+          <div class="stats" id="ratioStats"></div>
+        </section>
+        <section>
+          <h2><i data-i="calc"></i>Obliczenia</h2>
+          <div id="equations"></div>
+          <p><small>Wydajność = wykonane sztuki ÷ norma dla czasu netto × 100%. Dodawaj osobne okresy pracy na tej samej normie.</small></p>
+        </section>
+      </aside>
+    </div>
+  </main>
   <dialog>
     <div class="heading">
       <h2 id="title"></h2>
@@ -95,4 +125,5 @@
   </dialog>
   <script src="model.js"></script>
   <script src="app.js"></script>
+  <script src="ratios.js"></script>
 </html>

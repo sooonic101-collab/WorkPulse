@@ -169,7 +169,7 @@ function forecast() {
   const valid =
     past() >= 0 &&
     s.days.every((i) => data(i).valid) &&
-    !document.querySelector("main input:invalid");
+    !$("monthly").querySelector("input:invalid");
   return {
     future,
     pct: valid ? required(s.current, s.target, past(), future) : null,
@@ -517,6 +517,7 @@ $("date").onchange = (e) => {
   if (e.target.value && e.target.validity.valid) changeDate(e.target.value);
 };
 document.addEventListener("input", (e) => {
+  if (e.target.closest("#ratios")) return;
   const el = e.target,
     id = el.id,
     n = +el.value;
@@ -547,7 +548,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b?.dataset.action) return;
   const [action, index] = b.dataset.action.split("-"),
     j = +index,
     a = shift(selected);
@@ -556,9 +557,16 @@ document.addEventListener("click", (e) => {
       dialog.close();
       return;
     case "home":
+    case "ratios":
+      location.hash = action === "ratios" ? "proporcje" : "kalkulator";
+      showCalculator();
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     case "help":
+      if (!$("ratios").hidden) {
+        modal("Jak liczyć proporcje?", "<p>Jeśli norma to 480 sztuk w 8 godzin, w 2 godziny norma wynosi 120 sztuk. Wykonanie 90 sztuk daje 75%.</p><p>Jeśli wpisujesz czas netto, zostaw zero w polu przerw. Wynik łączny uwzględnia długość każdego pomiaru. Pomiary nie zmieniają planu miesięcznego i znikają po odświeżeniu strony.</p>");
+        return;
+      }
       modal(
         "Jak to działa?",
         `<p>Data wskazuje pierwszy dzień planu, także przed drugą zmianą. Zaktualizuj bieżący procent po zmianie daty. Poprzednie dni liczymy po 8 h z podaną korektą. W grafiku zaznacz dni pracy, również soboty.</p><h3>Jak liczymy wynik?</h3><p>Wymagana wydajność = cel + (cel − obecny wynik) × minuty przepracowane / minuty pozostałe. Minimum to 0%. Każda sztuka daje czas normy podzielony przez liczbę sztuk w normie. Sumę tych minut dzielimy przez faktyczny czas pracy i mnożymy przez 100%.</p><h3>Przerwy i normy</h3><p>Ogólne przerwy dzielimy proporcjonalnie. Zdarzenie odejmujemy tylko od wskazanego artykułu. Nie wpisuj tej samej przerwy dwa razy. Nie dodajemy automatycznie czasu przezbrojenia. Sztuki zaokrąglamy w górę dla każdego artykułu. Wyniki są szacunkowe, bo zasady zakładu mogą się różnić.</p><h3>Przykłady</h3><p>Wczytanie przykładu zastępuje plan. W drugim przykładzie przyjęto normy na 8 godzin, bez przerw.</p>` +

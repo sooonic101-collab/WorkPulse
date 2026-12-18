@@ -66,5 +66,14 @@ function achieved(rows, rates, minutes) {
     minutes
   );
 }
+function proportion(units, minutes, done, worked) {
+  if (![units, minutes, done, worked].every(Number.isFinite) ||
+      units <= 0 || minutes <= 0 || worked <= 0 || done < 0) return null;
+  return {
+    expected: units * worked / minutes,
+    percent: done * minutes * 100 / (units * worked),
+    missing: Math.max(0, Math.ceil(units * worked / minutes) - done),
+  };
+}
 if (typeof module !== "undefined")
-  module.exports = { holidays, required, net, calculate, achieved };
+  module.exports = { holidays, required, net, calculate, achieved, proportion };
