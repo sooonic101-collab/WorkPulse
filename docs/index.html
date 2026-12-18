@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WorkPulse · Kalkulator wydajności</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="logo.svg" />
+  <header>
+    <div class="wrap">
+      <a class="brand" href="./"
+        ><img src="logo.svg" width="38" alt="" />WorkPulse</a
+      >
+      <nav>
+        <button class="active" data-action="home">
+          <i data-i="calc"></i>Kalkulator</button
+        ><button data-action="calendar">
+          <i data-i="calendar"></i>Grafik pracy</button
+        ><button data-action="rates"><i data-i="box"></i>Normy</button>
+      </nav>
+      <button data-action="help"><i data-i="help"></i>Jak to działa?</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Kalkulator wydajności</h1>
+        <p>Sprawdź, ile sztuk wykonać, żeby osiągnąć miesięczny cel.</p>
+      </div>
+      <label class="date"
+        ><i data-i="calendar"></i><strong id="dateText"></strong
+        ><i data-i="down"></i
+        ><input
+          aria-label="Pierwszy dzień planu"
+          type="date"
+          id="date"
+          min="2025-01-01"
+          max="2099-12-31"
+      /></label>
+    </div>
+    <div class="columns">
+      <div class="stack">
+        <section>
+          <div class="heading">
+            <h2><i data-i="target"></i>Cel miesięczny</h2>
+            <button class="link" data-action="pieces">
+              <i data-i="swap"></i>Przelicz sztuki na %
+            </button>
+          </div>
+          <div class="fields" id="goals"></div>
+          <details>
+            <summary>Korekta przepracowanego czasu</summary>
+            <div id="past"></div>
+          </details>
+        </section>
+        <section>
+          <div class="heading">
+            <h2><i data-i="clock"></i>Plan zmiany</h2>
+            <button class="link" data-action="calendar" id="shiftDate"></button>
+          </div>
+          <div id="shift"></div>
+        </section>
+      </div>
+      <aside class="stack">
+        <section class="score">
+          <h2>Wymagana wydajność</h2>
+          <p>Średnio do końca miesiąca</p>
+          <div id="meter" aria-live="polite"></div>
+          <div class="stats" id="stats"></div>
+        </section>
+        <section>
+          <div class="heading">
+            <h2><i data-i="box"></i>Plan produkcji</h2>
+            <small id="forDay"></small>
+          </div>
+          <div id="result"></div>
+          <button class="primary" data-action="plan">
+            Zobacz cały plan <i data-i="arrow"></i>
+          </button>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      <span id="save"></span
+      ><button data-action="reset">Przywróć ustawienia początkowe</button>
+    </footer>
+  </main>
+  <dialog>
+    <div class="heading">
+      <h2 id="title"></h2>
+      <button aria-label="Zamknij" data-action="close">✕</button>
+    </div>
+    <div id="body"></div>
+  </dialog>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</html>
