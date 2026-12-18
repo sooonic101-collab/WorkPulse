@@ -20,6 +20,16 @@ $("reference").innerHTML =
   field("baseHours", "Godziny", 8, "h", 0, 999) +
   field("baseMinutes", "Minuty", 0, "min", 0, 59);
 
+function setRateMode(ten) {
+  $("tenReference").hidden = !ten;
+  $("reference").hidden = ten;
+  $("tenMode").setAttribute("aria-pressed", String(ten));
+  $("timeMode").setAttribute("aria-pressed", String(!ten));
+  computeRatios();
+}
+$("tenMode").onclick = () => setRateMode(true);
+$("timeMode").onclick = () => setRateMode(false);
+
 let serial = 0;
 function addMeasurement() {
   const id = "sample" + ++serial;
@@ -42,12 +52,23 @@ function addMeasurement() {
 }
 
 function computeRatios() {
-  const units = $("baseUnits").valueAsNumber;
-  const minutes = $("baseHours").valueAsNumber * 60 + $("baseMinutes").valueAsNumber;
-  const valid = !$("reference").querySelector(":invalid") && minutes > 0;
+  const ten = $("reference").hidden;
+  const raw = $("tenUnits").value.trim().replace(",", ".");
+  const units = ten ? Number(raw) : $("baseUnits").valueAsNumber;
+  const minutes = ten ? 10 : $("baseHours").valueAsNumber * 60 + $("baseMinutes").valueAsNumber;
+  const valid = ten
+    ? /^\d+(\.\d{1,2})?$/.test(raw) && units > 0 && units <= 1000000
+    : !$("reference").querySelector(":invalid") && minutes > 0;
   $("unitRate").textContent = valid
-    ? fmt(units * 60 / minutes) + " szt./h · " + fmt(units * 10 / minutes) + " szt./10 min"
-    : "Wpisz dodatnią liczbę sztuk i czas normy.";
+    ? fmt(units * 60 / minutes) + " szt./h · " + fmt(units * 480 / minutes) + " szt. w 8 h" +
+      (ten ? "" : " · " + fmt(units * 10 / minutes) + " szt./10 min")
+    : ten && !raw ? "Wpisz normę z ekranu maszyny. Zobaczysz wynik na godzinę i na 8 godzin."
+    : ten ? "Wpisz dodatnią normę do 1 000 000 szt. z maksymalnie dwoma miejscami po przecinku."
+          : "Wpisz dodatnią liczbę sztuk i czas normy.";
+  // Use integer hundredths so fractional rates never round an exact target up by one piece.
+  const calculateRatio = (done, worked) => ten
+    ? proportion(Math.round(units * 100), minutes * 100, done, worked)
+    : proportion(units, minutes, done, worked);
   const cards = [...$("measurements").children];
   let total = 0, time = 0, complete = true;
   $("equations").replaceChildren();
@@ -57,7 +78,7 @@ function computeRatios() {
     card.querySelector("button").hidden = cards.length === 1;
     const [done, pause, hours, mins] = [...card.querySelectorAll("input")].map(el => el.valueAsNumber);
     const worked = hours * 60 + mins - pause;
-    const result = valid && !card.querySelector(":invalid") && proportion(units, minutes, done, worked);
+    const result = valid && !card.querySelector(":invalid") && calculateRatio(done, worked);
     const caption = card.querySelector(".sampleResult");
     if (!result) {
       complete = false;
@@ -74,7 +95,7 @@ function computeRatios() {
       "<p>" + fmt(done) + " ÷ (" + fmt(units) + " × " + worked + " ÷ " + minutes + ") × 100% ≈ " + fmt(result.percent) + "%</p>";
     $("equations").append(detail);
   });
-  const result = complete && proportion(units, minutes, total, time);
+  const result = complete && calculateRatio(total, time);
   $("ratioTitle").textContent = cards.length > 1 ? "Łączna wydajność" : "Wydajność";
   $("percentage").textContent = result ? fmt(result.percent) + "%" : "—";
   $("ratioStats").innerHTML = ["Wykonano", "Norma na 100%"].map((name,i) =>

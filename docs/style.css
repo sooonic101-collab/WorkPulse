@@ -418,6 +418,17 @@ dialog::backdrop {
 }
 [hidden] { display: none !important; }
 #ratios { padding-bottom: 48px; }
+.rateModes {
+  display: flex;
+  padding: 4px;
+  margin-bottom: 18px;
+  background: #f1effb;
+  border-radius: 12px;
+}
+.rateModes button { flex: 1; padding: 10px 0; border-radius: 9px; font-size: 13px; }
+.rateModes [aria-pressed=true] { background: white; color: var(--accent); box-shadow: 0 1px 4px #30227120; }
+#tenUnits { padding-right: 48px; }
+#unitRate { font-weight: 600; }
 #percentage {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 750;

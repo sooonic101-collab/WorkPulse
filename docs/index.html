@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WorkPulse · Kalkulator wydajności</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <link rel="icon" href="logo.svg" />
   <header>
     <div class="wrap">
@@ -96,8 +96,15 @@
       <div class="stack">
         <section>
           <div class="heading"><h2><i data-i="target"></i>Norma na 100%</h2></div>
-          <div class="fields triple" id="reference"></div>
-          <p id="unitRate"></p>
+          <div class="rateModes" role="group" aria-label="Sposób podania normy">
+            <button id="tenMode" aria-pressed="true">Na 10 minut</button>
+            <button id="timeMode" aria-pressed="false">Na dowolny czas</button>
+          </div>
+          <label id="tenReference">Sztuki na 10 minut
+            <span class="control"><input id="tenUnits" inputmode="decimal" maxlength="10" placeholder="np. 12" /><em>szt.</em></span>
+          </label>
+          <div class="fields triple" id="reference" hidden></div>
+          <p id="unitRate" aria-live="polite"></p>
         </section>
         <div class="stack" id="measurements"></div>
         <button class="link" id="addMeasurement">＋ Dodaj kolejny pomiar</button>
@@ -125,5 +132,5 @@
   </dialog>
   <script src="model.js?v=3"></script>
   <script src="app.js?v=3"></script>
-  <script src="ratios.js?v=3"></script>
+  <script src="ratios.js?v=4"></script>
 </html>
