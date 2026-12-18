@@ -75,7 +75,7 @@ function initial(date = local(today)) {
     days: days.filter((i) => i >= d),
     count: days.filter((i) => i < d).length,
     current: 95,
-    target: 101,
+    target: 95,
     adjust: 0,
     overtime: 0,
     shifts: {},
@@ -588,6 +588,7 @@ document.addEventListener("click", (e) => {
         action === "reset"
           ? initial()
           : initial("2025-09-15");
+      if (action === "demo" && j === 1) s.target = 101;
       selected = s.d;
       if (action === "demo" && j === 2) {
         Object.assign(s, {
