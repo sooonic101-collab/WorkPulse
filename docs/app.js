@@ -77,6 +77,7 @@ function initial(date = local(today)) {
     current: 95,
     target: 101,
     adjust: 0,
+    overtime: 0,
     shifts: {},
     rates: [{ name: "Artykuł A", qty: 480, min: 400 }],
     history: [[0, 0]],
@@ -89,6 +90,7 @@ try {
   if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) &&
       saved.days.every(day => Number.isInteger(day) && day >= 1 && day <= 31)) {
     saved.names = initial(saved.date).names;
+    saved.overtime ??= 0;
     s = saved;
   }
 } catch {}
@@ -103,7 +105,8 @@ function shift(day = s.d) {
   return (s.shifts[day] ??= normal());
 }
 let selected = s.d;
-const past = () => s.count * 480 + s.adjust;
+const baseMinutesWorked = () => s.count * 480 + Math.round(s.overtime * 60);
+const past = () => baseMinutesWorked() + s.adjust;
 const calendarDate = (i, long = false) =>
   new Date(s.y, s.m - 1, i).toLocaleDateString("pl-PL", {
     day: "numeric",
@@ -221,6 +224,9 @@ function output(i, pct) {
     .join("");
 }
 function update() {
+  $("adjustNote").hidden = !s.adjust;
+  $("workedTotal").textContent = past() >= 0 && !$("goals").querySelector(":invalid") && $("adjust").validity.valid
+    ? duration(past()) : "—";
   const { future, pct } = forecast();
   $("meter").innerHTML = gauge(pct);
   $("stats").innerHTML = ["Pozostałe dni", "Czas pracy netto"]
@@ -263,16 +269,18 @@ function render() {
       "dni",
       0,
       new Date(s.y, s.m, 0).getDate() - s.d + 1,
-    );
+    ) +
+    field("overtime", "Przepracowane nadgodziny", s.overtime, "h", 0, 744, "any") +
+    '<div class="caption">Przepracowano netto<p id="workedTotal" aria-live="polite"></p></div>';
   $("past").innerHTML =
     field(
       "adjust",
-      "Różnica względem 8 h dziennie (± min)",
+      "Pozostała korekta czasu (± min)",
       s.adjust,
       "min",
-      -s.count * 480,
+      -baseMinutesWorked(),
       44640,
-    ) + "<small>Odejmij przerwy i postoje, dodaj nadgodziny.</small>";
+    ) + "<small>Odejmij przerwy, postoje i wcześniejsze wyjścia. Jeśli w korekcie są już nadgodziny, odejmij je z niej po wpisaniu ich w osobnym polu.</small>";
   $("shiftDate").textContent = calendarDate(selected) + " · Zmień grafik";
   const a = shift(selected),
     running = a.events.some((e) => e.start);
@@ -408,7 +416,7 @@ function pieces() {
     "Ze sztuk na procenty",
     "<p>Wpisz produkcję ze wszystkich przepracowanych dni. Czas netto wynosi " +
       fmt(past()) +
-      " min. Zmienisz go w korekcie przepracowanego czasu.</p>" +
+      " min. Uwzględnia przepracowane nadgodziny i korektę czasu.</p>" +
       historyDraft
         .map(
           ([id, n], j) =>
@@ -490,6 +498,10 @@ function changeDate(date) {
     const earlier = s.days.filter((i) => i < next.d);
     const extra = next.days.filter((i) => i < s.d);
     const count = s.count + earlier.length - extra.length;
+    const overtimeFor = (days) => days.reduce((sum, day) =>
+      sum + Math.max(0, Math.round(shift(day).hours * 60) - 480), 0);
+    const overtimeMinutes = Math.max(0,
+      Math.round(s.overtime * 60) + overtimeFor(earlier) - overtimeFor(extra));
     const minutes =
       past() +
       earlier.reduce((sum, i) => sum + data(i).total, 0) -
@@ -498,7 +510,8 @@ function changeDate(date) {
       date,
       d: next.d,
       count: Math.max(0, count),
-      adjust: Math.round(Math.max(0, minutes) - Math.max(0, count) * 480),
+      overtime: +(overtimeMinutes / 60).toFixed(2),
+      adjust: Math.round(Math.max(0, minutes) - Math.max(0, count) * 480 - overtimeMinutes),
       days: [...extra, ...s.days.filter((i) => i >= next.d)],
     });
   } else if (
@@ -529,8 +542,8 @@ document.addEventListener("input", (e) => {
   }
   if (dialog.open) return;
   if (el.validity.valid) {
-    if (["count", "current", "target", "adjust"].includes(id)) s[id] = n;
-    if (id === "count") $("adjust").min = -n * 480;
+    if (["count", "current", "target", "adjust", "overtime"].includes(id)) s[id] = n;
+    if (id === "count" || id === "overtime") $("adjust").min = -baseMinutesWorked();
     if (["hours", "pause", "delta"].includes(id)) shift(selected)[id] = n;
     if (/^(row|time)/.test(id))
       shift(selected).rows[+id.replace(/\D/g, "")][
@@ -563,7 +576,7 @@ document.addEventListener("click", (e) => {
       }
       modal(
         "Jak to działa?",
-        `<p>Data wskazuje pierwszy dzień planu, także przed drugą zmianą. Zaktualizuj bieżący procent po zmianie daty. Poprzednie dni liczymy po 8 h z podaną korektą. W grafiku zaznacz dni pracy, również soboty.</p><h3>Jak liczymy wynik?</h3><p>Wymagana wydajność = cel + (cel − obecny wynik) × minuty przepracowane / minuty pozostałe. Minimum to 0%. Każda sztuka daje czas normy podzielony przez liczbę sztuk w normie. Sumę tych minut dzielimy przez faktyczny czas pracy i mnożymy przez 100%.</p><h3>Przerwy i normy</h3><p>Ogólne przerwy dzielimy proporcjonalnie. Zdarzenie odejmujemy tylko od wskazanego artykułu. Nie wpisuj tej samej przerwy dwa razy. Nie dodajemy automatycznie czasu przezbrojenia. Sztuki zaokrąglamy w górę dla każdego artykułu. Wyniki są szacunkowe, bo zasady zakładu mogą się różnić.</p><h3>Przykłady</h3><p>Wczytanie przykładu zastępuje plan. W drugim przykładzie przyjęto normy na 8 godzin, bez przerw.</p>` +
+        `<p>Data wskazuje pierwszy dzień planu, także przed drugą zmianą. Zaktualizuj bieżący procent po zmianie daty. Do 8 h za każdy przepracowany dzień dodajemy łączne nadgodziny z tego miesiąca i korektę w minutach. Pół godziny to 0,5 h. Nadgodziny planowane wpisz w długości przyszłej zmiany. W grafiku zaznacz dni pracy, również soboty.</p><h3>Jak liczymy wynik?</h3><p>Wymagana wydajność = cel + (cel − obecny wynik) × minuty przepracowane / minuty pozostałe. Minimum to 0%. Każda sztuka daje czas normy podzielony przez liczbę sztuk w normie. Sumę tych minut dzielimy przez faktyczny czas pracy i mnożymy przez 100%.</p><h3>Przerwy i normy</h3><p>Ogólne przerwy dzielimy proporcjonalnie. Zdarzenie odejmujemy tylko od wskazanego artykułu. Nie wpisuj tej samej przerwy dwa razy. Nie dodajemy automatycznie czasu przezbrojenia. Sztuki zaokrąglamy w górę dla każdego artykułu. Wyniki są szacunkowe, bo zasady zakładu mogą się różnić.</p><h3>Przykłady</h3><p>Wczytanie przykładu zastępuje plan. W drugim przykładzie przyjęto normy na 8 godzin, bez przerw.</p>` +
           btn("demo-1", "Jeden artykuł") +
           btn("demo-2", "Trzy artykuły i nadgodziny"),
       );
