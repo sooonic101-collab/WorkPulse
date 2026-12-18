@@ -556,12 +556,6 @@ document.addEventListener("click", (e) => {
     case "close":
       dialog.close();
       return;
-    case "home":
-    case "ratios":
-      location.hash = action === "ratios" ? "proporcje" : "kalkulator";
-      showCalculator();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
     case "help":
       if (!$("ratios").hidden) {
         modal("Jak liczyć proporcje?", "<p>Jeśli norma to 480 sztuk w 8 godzin, w 2 godziny norma wynosi 120 sztuk. Wykonanie 90 sztuk daje 75%.</p><p>Jeśli wpisujesz czas netto, zostaw zero w polu przerw. Wynik łączny uwzględnia długość każdego pomiaru. Pomiary nie zmieniają planu miesięcznego i znikają po odświeżeniu strony.</p>");

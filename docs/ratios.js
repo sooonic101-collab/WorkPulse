@@ -2,14 +2,17 @@ function showCalculator() {
   const ratios = location.hash === "#proporcje";
   $("monthly").hidden = ratios;
   $("ratios").hidden = !ratios;
-  for (const tab of document.querySelectorAll("nav button")) {
+  for (const tab of document.querySelectorAll("nav a")) {
     const active = tab.dataset.action === (ratios ? "ratios" : "home");
     tab.classList.toggle("active", active);
     if (active) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange", showCalculator);
+window.addEventListener("hashchange", () => {
+  showCalculator();
+  window.scrollTo(0, 0);
+});
 showCalculator();
 
 $("reference").innerHTML =

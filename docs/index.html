@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WorkPulse · Kalkulator wydajności</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <link rel="icon" href="logo.svg" />
   <header>
     <div class="wrap">
@@ -13,9 +13,9 @@
         ><img src="logo.svg" width="38" alt="" />WorkPulse</a
       >
       <nav>
-        <button class="active" data-action="home">
-          <i data-i="calc"></i>Kalkulator</button
-        ><button data-action="ratios"><i data-i="swap"></i>Proporcje</button>
+        <a class="active" data-action="home" href="#kalkulator">
+          <i data-i="calc"></i>Kalkulator</a>
+        <a data-action="ratios" href="#proporcje"><i data-i="swap"></i>Proporcje</a>
         <button data-action="calendar">
           <i data-i="calendar"></i>Grafik pracy</button
         ><button data-action="rates"><i data-i="box"></i>Normy</button>
@@ -123,7 +123,7 @@
     </div>
     <div id="body"></div>
   </dialog>
-  <script src="model.js"></script>
-  <script src="app.js"></script>
-  <script src="ratios.js"></script>
+  <script src="model.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="ratios.js?v=3"></script>
 </html>
