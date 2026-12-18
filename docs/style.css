@@ -208,6 +208,28 @@ label,
   display: block;
   margin-top: 8px;
 }
+#goals {
+  align-items: stretch;
+}
+#goals > * {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#workedTotal {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  margin: 8px 0 0;
+  padding: 0 14px;
+  border: 1px solid #e1dbff;
+  border-radius: 10px;
+  background: #f4f2ff;
+  color: #5933ce;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
 input,
 select {
   width: 100%;
@@ -516,6 +538,11 @@ dialog::backdrop {
   .fields {
     gap: 12px;
   }
+  #workedTotal {
+    padding: 0 9px;
+    font-size: 15px;
+  }
+  .caption,
   label,
   .link {
     font-size: 13px;
