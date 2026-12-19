@@ -79,7 +79,11 @@ function initial(date = local(today)) {
     adjust: 0,
     overtime: 0,
     shifts: {},
-    rates: [{ name: "Artykuł A", qty: 480, min: 400 }],
+    rates: [
+      { name: "Moduł 2601", qty: 39, min: 10 },
+      { name: "510", qty: 20, min: 10 },
+    ],
+    defaultsAdded: true,
     history: [[0, 0]],
   };
 }
@@ -91,6 +95,14 @@ try {
       saved.days.every(day => Number.isInteger(day) && day >= 1 && day <= 31)) {
     saved.names = initial(saved.date).names;
     saved.overtime ??= 0;
+    if (!saved.defaultsAdded) {
+      for (const rate of s.rates) {
+        const name = rate.name.toLowerCase();
+        if (!saved.rates.some(r => r.name.trim().toLowerCase() === name))
+          saved.rates.push(rate);
+      }
+      saved.defaultsAdded = true;
+    }
     s = saved;
   }
 } catch {}
@@ -588,7 +600,10 @@ document.addEventListener("click", (e) => {
         action === "reset"
           ? initial()
           : initial("2025-09-15");
-      if (action === "demo" && j === 1) s.target = 101;
+      if (action === "demo" && j === 1) {
+        s.target = 101;
+        s.rates = [{ name: "Artykuł A", qty: 480, min: 400 }];
+      }
       selected = s.d;
       if (action === "demo" && j === 2) {
         Object.assign(s, {
