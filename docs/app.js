@@ -139,10 +139,10 @@ function save() {
     $("save").textContent = "Zapis lokalny niedostępny";
   }
 }
-function options(id) {
+function options(id, exclude) {
   return s.rates
     .map(
-      (r, j) =>
+      (r, j) => j === exclude ? "" :
         '<option value="' +
         j +
         '" ' +
@@ -414,10 +414,12 @@ function rates() {
             " min · " +
             fmt((r.qty * 10) / r.min) +
             " szt./10 min</small>",
-          btn("rate-" + j, "Edytuj"),
+          btn("rate-" + j, "Edytuj") +
+            (s.rates.length > 1 ? btn("deleteRate-" + j, "Usuń", "danger") : ""),
         ),
       )
       .join("") +
+      (s.rates.length === 1 ? "<p>Dodaj inną normę, aby usunąć ostatnią.</p>" : "") +
       btn("rate-" + s.rates.length, "＋ Nowa norma") +
       "<p>Wpisz czas normy dla swojego stanowiska. Dla 12 sztuk na 10 minut wpisz 12 i 10. Jeśli dokument podaje 480 sztuk w 400 minut, wpisz 480 i 400. Obydwie normy dają 12 szt./10 min.</p>",
   );
@@ -652,6 +654,30 @@ document.addEventListener("click", (e) => {
     case "rates":
       rates();
       return;
+    case "deleteRate": {
+      const usesRate = ([id]) => id === j;
+      const used = s.history.some(usesRate) ||
+        Object.values(s.shifts).some(day => day.rows.some(usesRate));
+      modal(
+        "Usunąć artykuł z norm?",
+        "<p>Artykuł: <strong>" + esc(s.rates[j].name) + "</strong></p>" +
+          (used
+            ? "<p>Wybrany zamiennik zastąpi ten artykuł we wszystkich zmianach i w historii sztuk. Czasy i liczby sztuk pozostaną bez zmian. Bieżący procent nie przeliczy się automatycznie.</p>" +
+              '<label>Zamiennik<select id="replacement" required><option value="">Wybierz artykuł</option>' +
+              options(null, j) + "</select></label>"
+            : "") +
+          btn("rates", "Anuluj") + btn("confirmDelete-" + j, "Usuń", "danger"),
+      );
+      return;
+    }
+    case "confirmDelete": {
+      const replacement = $("replacement");
+      if (replacement && !replacement.reportValidity()) return;
+      if (!removeRate(s, j, replacement ? +replacement.value : undefined)) return;
+      render();
+      rates();
+      return;
+    }
     case "rate": {
       const r = s.rates[j] || { name: "Artykuł " + (j + 1), qty: 12, min: 10 };
       modal(

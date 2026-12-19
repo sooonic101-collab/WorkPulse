@@ -90,6 +90,16 @@ nav a, button {
   color: #565c72;
   justify-content: center;
 }
+.danger {
+  color: #b42318;
+  margin-left: 14px;
+}
+.line strong:has(> .danger) {
+  display: grid;
+}
+.line strong > .danger {
+  margin-left: 0;
+}
 nav a:hover, button:hover,
 summary:hover,
 .link,

@@ -5,9 +5,38 @@ const {
   required,
   calculate,
   achieved,
+  removeRate,
   net,
 } = require("./docs/model");
 const rates = [480, 720, 960].map((qty) => ({ qty, min: 480 }));
+
+test("usunięcie normy zachowuje powiązania zmian, historii i zdarzeń", () => {
+  const plan = {
+    rates: [...rates],
+    shifts: {
+      1: { rows: [[0, 60], [1, 0]], events: [{ row: 1 }] },
+      2: { rows: [[2, 0]] },
+    },
+    history: [[1, 8], [2, 4]],
+  };
+  const before = structuredClone(plan);
+  assert.equal(removeRate(plan, 1), false);
+  assert.equal(removeRate(plan, 1, 1), false);
+  assert.deepEqual(plan, before);
+  assert.equal(removeRate(plan, 1, 2), true);
+  assert.deepEqual(plan.rates, [rates[0], rates[2]]);
+  assert.deepEqual(plan.shifts[1], before.shifts[1]);
+  assert.deepEqual(plan.shifts[2].rows, [[1, 0]]);
+  assert.deepEqual(plan.history, [[1, 8], [1, 4]]);
+});
+
+test("nieużywana norma nie wymaga zamiennika, ostatnia zostaje", () => {
+  const plan = { rates: rates.slice(0, 2), shifts: {}, history: [[1, 3]] };
+  assert.equal(removeRate(plan, 0), true);
+  assert.deepEqual(plan.history, [[0, 3]]);
+  assert.equal(removeRate(plan, 0), false);
+  assert.deepEqual(plan.rates, [rates[1]]);
+});
 test("równe zmiany", () => assert.equal(required(95, 101, 10 * 480, 12 * 480), 106));
 test("nadgodziny", () => {
   const pct = required(85, 95, 10 * 480, 36 * 60);

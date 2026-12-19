@@ -75,5 +75,20 @@ function proportion(units, minutes, done, worked) {
     missing: Math.max(0, Math.ceil(units * worked / minutes) - done),
   };
 }
+function removeRate(plan, index, replacement) {
+  const { rates, shifts, history } = plan;
+  if (rates.length < 2 || !rates[index]) return false;
+  const rows = [...history, ...Object.values(shifts).flatMap(shift => shift.rows)];
+  if (rows.some(([id]) => id === index) &&
+      (!rates[replacement] || replacement === index)) return false;
+
+  rates.splice(index, 1);
+  for (const row of rows) {
+    if (row[0] === index) row[0] = replacement;
+    if (row[0] > index) row[0]--;
+  }
+  return true;
+}
+
 if (typeof module !== "undefined")
-  module.exports = { holidays, required, net, calculate, achieved, proportion };
+  module.exports = { holidays, required, net, calculate, achieved, proportion, removeRate };
